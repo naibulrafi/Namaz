@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>21 Din Namaz Tracker</title>
+<title>21 Din Namaz Tracker - Naibul Islam Rafi</title>
 <style>
 :root{--bg:#f6f4ee;--card:#fff;--text:#1f2a24;--muted:#6b7a72;--accent:#1f7a55;--soft:#dff1e8;--line:#e3e0d6;--warn:#c27a10;--warnsoft:#fbebd0;--today:#eef7f1;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -20,7 +20,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
 .wrap{max-width:680px;margin:0 auto;padding:20px 14px 40px}
-h1{font-size:22px;margin:0 0 16px;text-align:center}
+h1{font-size:22px;margin:0 0 4px;text-align:center}
 .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
@@ -53,6 +53,7 @@ button.t{font:inherit;font-size:13px;padding:8px 14px;border-radius:10px;border:
 .pledge{margin:22px 0 0;padding:14px 16px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:16px;line-height:1.8}
 #shareBox{display:none;margin-top:12px;font-size:13px;color:var(--muted)}
 #shareBox input{width:100%;margin-top:6px;font:inherit;font-size:13px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.sig{margin:0 0 16px;text-align:center;font-size:15px;font-weight:600;color:var(--accent)}
 #msg{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;display:none}
 #msg.w{background:var(--warnsoft)}
 </style>
@@ -60,6 +61,7 @@ button.t{font:inherit;font-size:13px;padding:8px 14px;border-radius:10px;border:
 <body>
 <div class="wrap">
   <h1>21 Din Namaz Tracker</h1>
+  <p class="sig">Naibul Islam Rafi</p>
   <div class="stats">
     <div class="stat"><b id="total">0/105</b><span>Namaz</span></div>
     <div class="stat"><b id="days">0/21</b><span>Purno din</span></div>
