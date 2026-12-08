@@ -51,6 +51,8 @@ tr:last-child td{border-bottom:0}
 input[type=date]{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 button.t{font:inherit;font-size:13px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
 .pledge{margin:22px 0 0;padding:14px 16px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:16px;line-height:1.8}
+#shareBox{display:none;margin-top:12px;font-size:13px;color:var(--muted)}
+#shareBox input{width:100%;margin-top:6px;font:inherit;font-size:13px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 #msg{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;display:none}
 #msg.w{background:var(--warnsoft)}
 </style>
@@ -75,21 +77,28 @@ button.t{font:inherit;font-size:13px;padding:8px 14px;border-radius:10px;border:
   <p id="msg"></p>
   <div class="foot">
     <label>Shuru: <input type="date" id="start"></label>
+    <button class="t" id="share">Share link</button>
     <button class="t" id="reset">Reset</button>
   </div>
-<p class="pledge">আমি আল্লাহকে সাক্ষী রেখে বলছি, আমি ২১ দিন নামাজ আদায় করেছি।</p>
+<div id="shareBox"><span></span><input id="shareUrl" readonly></div>
+  <p class="pledge">আমি আল্লাহকে সাক্ষী রেখে বলছি, আমি ২১ দিন নামাজ আদায় করেছি।</p>
 </div>
 <script>
 var P=[["Fajr","ফজর"],["Zuhr","যোহর"],["Asr","আসর"],["Maghrib","মাগরিব"],["Isha","এশা"]];
 var KEY="namaz21v2",D=21,DEFAULT_START="2026-11-14",SYM=["","✓","K","K✓"];
-var start=DEFAULT_START,cells=[];
+var start=DEFAULT_START,cells=[],VIEW=false;
 function blank(){var a=[];for(var i=0;i<D;i++)a.push([0,0,0,0,0]);return a}
 (function(){
   try{var s=JSON.parse(localStorage.getItem(KEY));
     if(s&&s.cells&&s.cells.length===D){cells=s.cells;start=s.start||DEFAULT_START}}catch(e){}
   if(!cells.length)cells=blank();
+  try{var q=new URLSearchParams(location.search),c=q.get("c"),s=q.get("s");
+    if(c&&s&&/^[0-3]{105}$/.test(c)&&/^\d{4}-\d{2}-\d{2}$/.test(s)){
+      VIEW=true;start=s;cells=[];
+      for(var i=0;i<D;i++)cells.push(c.substr(i*5,5).split("").map(Number));
+    }}catch(e){}
 })();
-function save(){try{localStorage.setItem(KEY,JSON.stringify({start:start,cells:cells}))}catch(e){}}
+function save(){if(VIEW)return;try{localStorage.setItem(KEY,JSON.stringify({start:start,cells:cells}))}catch(e){}}
 function pad(n){return n<10?"0"+n:""+n}
 function dateOf(i){var p=start.split("-");return new Date(+p[0],+p[1]-1,+p[2]+i)}
 function key(dt){return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate())}
@@ -120,13 +129,14 @@ function render(){
   document.getElementById("kaza").textContent=kz;
   document.getElementById("fill").style.width=(t/105*100)+"%";
   document.getElementById("start").value=start;
+  if(VIEW)document.querySelector(".foot").style.display="none";
   var m=document.getElementById("msg");
   if(kz>0){m.className="w";m.style.display="block";m.textContent="Kaja baki ache: "+kz+" ota. Somoy pele porhe niye box e tap kore K✓ korun.";}
   else if(t===105){m.className="";m.style.display="block";m.textContent="Mashallah! 21 din purno hoyeche. Alhamdulillah, ei obhyash dhore rakhun."}
   else m.style.display="none";
 }
 document.getElementById("tbl").addEventListener("click",function(e){
-  var t=e.target.closest("[data-d]");if(!t)return;
+  if(VIEW)return;var t=e.target.closest("[data-d]");if(!t)return;
   var d=+t.getAttribute("data-d"),p=t.getAttribute("data-p");
   if(p!==null){cells[d][+p]=(cells[d][+p]+1)%4}
   else{var v=full(d)?0:1;cells[d]=[v,v,v,v,v]}
@@ -134,6 +144,14 @@ document.getElementById("tbl").addEventListener("click",function(e){
 });
 document.getElementById("start").addEventListener("change",function(e){
   if(e.target.value){start=e.target.value;save();render()}
+});
+document.getElementById("share").addEventListener("click",function(){
+  var c=cells.map(function(r){return r.join("")}).join("");
+  var u=location.origin+location.pathname+"?s="+start+"&c="+c;
+  var b=document.getElementById("shareBox"),i=document.getElementById("shareUrl"),sp=b.querySelector("span");
+  i.value=u;b.style.display="block";sp.textContent="Ei link ta copy korun:";
+  i.focus();i.select();
+  try{navigator.clipboard.writeText(u).then(function(){sp.textContent="Link copy hoyeche:"},function(){})}catch(e){}
 });
 document.getElementById("reset").addEventListener("click",function(){
   if(confirm("Sob tick muche notun kore shuru korben?")){cells=blank();save();render()}
